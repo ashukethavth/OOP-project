@@ -1,0 +1,264 @@
+import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.List;
+
+class Product {
+    private int productId;
+    private String name;
+    private String category;
+    private int quantity;
+    private double price;
+
+    public Product(int productId, String name, String category, int quantity, double price) {
+        this.productId = productId;
+        this.name = name;
+        this.category = category;
+        this.quantity = quantity;
+        this.price = price;
+    }
+
+    public int getProductId() {
+        return productId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void updateQuantity(int amount) {
+        this.quantity += amount;
+    }
+
+    public void updatePrice(double newPrice) {
+        this.price = newPrice;
+    }
+
+    @Override
+    public String toString() {
+        return "Product ID: " + productId +
+                ", Name: " + name +
+                ", Category: " + category +
+                ", Quantity: " + quantity +
+                ", Price: $" + price;
+    }
+}
+
+class Inventory {
+    private List<Product> products;
+
+    public Inventory() {
+        products = new ArrayList<>();
+    }
+
+    public void addProduct(Product product) {
+        products.add(product);
+        System.out.println("Product added: " + product);
+    }
+
+    public void updateProduct(int productId, int quantityChange, double newPrice) {
+        for (Product product : products) {
+            if (product.getProductId() == productId) {
+                product.updateQuantity(quantityChange);
+
+                if (newPrice != 0) {   // allow 0 to skip
+                    product.updatePrice(newPrice);
+                }
+
+                System.out.println("Product updated: " + product);
+                return;
+            }
+        }
+        System.out.println("Product with ID " + productId + " not found.");
+    }
+
+    public void deleteProduct(int productId) {
+        Product toRemove = null;
+
+        for (Product product : products) {
+            if (product.getProductId() == productId) {
+                toRemove = product;
+                break;
+            }
+        }
+
+        if (toRemove != null) {
+            products.remove(toRemove);
+            System.out.println("Product removed: " + toRemove);
+        } else {
+            System.out.println("Product with ID " + productId + " not found.");
+        }
+    }
+
+    public void viewInventory() {
+        if (products.isEmpty()) {
+            System.out.println("No products in inventory.");
+        } else {
+            for (Product product : products) {
+                System.out.println(product);
+            }
+        }
+    }
+
+    public void searchProducts(String searchTerm) {
+        boolean found = false;
+
+        for (Product product : products) {
+            if (product.getName().toLowerCase().contains(searchTerm.toLowerCase()) ||
+                    product.getCategory().toLowerCase().contains(searchTerm.toLowerCase())) {
+                System.out.println(product);
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No products found matching '" + searchTerm + "'.");
+        }
+    }
+
+    public void checkLowStock(int threshold) {
+        boolean lowFound = false;
+
+        for (Product product : products) {
+            if (product.getQuantity() <= threshold) {
+                System.out.println("Low stock: " + product);
+                lowFound = true;
+            }
+        }
+
+        if (!lowFound) {
+            System.out.println("No products are low on stock.");
+        }
+    }
+
+    public void recordSale(int productId, int quantitySold) {
+        for (Product product : products) {
+            if (product.getProductId() == productId) {
+                if (product.getQuantity() >= quantitySold) {
+                    product.updateQuantity(-quantitySold);
+                    System.out.println("Sale recorded for " + product.getName() +
+                            ", " + quantitySold + " units sold.");
+                } else {
+                    System.out.println("Not enough stock. Only "
+                            + product.getQuantity() + " units available.");
+                }
+                return;
+            }
+        }
+        System.out.println("Product with ID " + productId + " not found.");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Inventory inventory = new Inventory();
+
+        // Preloaded Products
+        inventory.addProduct(new Product(1, "Laptop", "Electronics", 50, 999.99));
+        inventory.addProduct(new Product(2, "Desk Chair", "Furniture", 150, 89.99));
+        inventory.addProduct(new Product(3, "Wireless Mouse", "Electronics", 200, 25.50));
+
+        while (true) {
+            System.out.println("\nInventory Management System");
+            System.out.println("1. Add Product");
+            System.out.println("2. Update Product");
+            System.out.println("3. Delete Product");
+            System.out.println("4. View Inventory");
+            System.out.println("5. Search Products");
+            System.out.println("6. Check Low Stock");
+            System.out.println("7. Record Sale");
+            System.out.println("8. Exit");
+
+            System.out.print("Enter your choice: ");
+            int choice = scanner.nextInt();
+            scanner.nextLine(); // Clear buffer
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Product ID: ");
+                    int id = scanner.nextInt();
+                    scanner.nextLine();
+
+                    System.out.print("Enter Product Name: ");
+                    String name = scanner.nextLine();
+
+                    System.out.print("Enter Product Category: ");
+                    String category = scanner.nextLine();
+
+                    System.out.print("Enter Quantity: ");
+                    int quantity = scanner.nextInt();
+
+                    System.out.print("Enter Price: ");
+                    double price = scanner.nextDouble();
+
+                    inventory.addProduct(new Product(id, name, category, quantity, price));
+                    break;
+
+                case 2:
+                    System.out.print("Enter Product ID to update: ");
+                    int updateId = scanner.nextInt();
+
+                    System.out.print("Enter quantity change (+ / -): ");
+                    int quantityChange = scanner.nextInt();
+
+                    System.out.print("Enter new price (0 to skip): ");
+                    double newPrice = scanner.nextDouble();
+
+                    inventory.updateProduct(updateId, quantityChange, newPrice);
+                    break;
+
+                case 3:
+                    System.out.print("Enter Product ID to delete: ");
+                    int deleteId = scanner.nextInt();
+                    inventory.deleteProduct(deleteId);
+                    break;
+
+                case 4:
+                    inventory.viewInventory();
+                    break;
+
+                case 5:
+                    System.out.print("Enter search term: ");
+                    String term = scanner.nextLine();
+                    inventory.searchProducts(term);
+                    break;
+
+                case 6:
+                    System.out.print("Enter low stock threshold: ");
+                    int threshold = scanner.nextInt();
+                    inventory.checkLowStock(threshold);
+                    break;
+
+                case 7:
+                    System.out.print("Enter Product ID for sale: ");
+                    int saleId = scanner.nextInt();
+
+                    System.out.print("Enter quantity sold: ");
+                    int sold = scanner.nextInt();
+
+                    inventory.recordSale(saleId, sold);
+                    break;
+
+                case 8:
+                    System.out.println("Exiting...");
+                    scanner.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+}
